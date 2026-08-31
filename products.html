@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <link rel="stylesheet" href="style.css">
+
+    <title>Products | My Website</title>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVBAR
+    ========================= -->
+
+    <nav class="navbar">
+
+        <a href="index.html" class="logo">
+            My Website
+        </a>
+
+
+        <div class="nav-links">
+
+            <a href="index.html">
+                Home
+            </a>
+
+            <a href="about.html">
+                About
+            </a>
+
+            <a href="services.html">
+                Services
+            </a>
+
+            <a href="products.html" class="active">
+                Products
+            </a>
+
+            <a href="contact.html">
+                Contact
+            </a>
+
+        </div>
+
+
+        <div class="nav-actions">
+
+            <input
+                type="text"
+                id="productSearch"
+                placeholder="Search products..."
+                class="search-box"
+            >
+
+            <a
+                href="cart.html"
+                class="cart"
+                aria-label="Shopping Cart"
+            >
+                🛒
+                <span id="cartCount">0</span>
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================
+         PRODUCTS HERO
+    ========================= -->
+
+    <header class="products-hero">
+
+        <div>
+
+            <span>
+                OUR COLLECTION
+            </span>
+
+            <h1>
+                Find Your
+                <strong>Perfect Product.</strong>
+            </h1>
+
+            <p>
+                Explore our collection of audio,
+                gaming, smart gadgets and accessories.
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         CATEGORY FILTER
+    ========================= -->
+
+    <section class="products-section">
+
+        <div class="products-heading">
+
+            <div>
+
+                <span>
+                    SHOP NOW
+                </span>
+
+                <h2>
+                    Our Products
+                </h2>
+
+            </div>
+
+
+            <div class="product-count">
+
+                <strong id="productCount">
+                    240
+                </strong>
+
+                Products
+
+            </div>
+
+        </div>
+
+
+        <!-- CATEGORY BUTTONS -->
+
+        <div class="category-buttons">
+
+            <button
+                class="category-btn active"
+                data-category="all"
+            >
+                All Products
+            </button>
+
+            <button
+                class="category-btn"
+                data-category="Earbuds"
+            >
+                🎧 Earbuds
+            </button>
+
+            <button
+                class="category-btn"
+                data-category="Headphones"
+            >
+                🎵 Headphones
+            </button>
+
+            <button
+                class="category-btn"
+                data-category="Speakers"
+            >
+                🔊 Speakers
+            </button>
+
+            <button
+                class="category-btn"
+                data-category="Smart Watches"
+            >
+                ⌚ Smart Watches
+            </button>
+
+            <button
+                class="category-btn"
+                data-category="Gaming"
+            >
+                🎮 Gaming
+            </button>
+
+            <button
+                class="category-btn"
+                data-category="Accessories"
+            >
+                🔌 Accessories
+            </button>
+
+        </div>
+
+
+        <!-- PRODUCTS -->
+
+        <div
+            class="products-grid"
+            id="productsGrid"
+        ></div>
+
+
+        <!-- NO PRODUCTS -->
+
+        <div
+            class="no-products"
+            id="noProducts"
+        >
+
+            <div>
+                🔍
+            </div>
+
+            <h3>
+                No Products Found
+            </h3>
+
+            <p>
+                Try searching with another product name.
+            </p>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =========================
+         CTA
+    ========================= -->
+
+    <section class="products-cta">
+
+        <span>
+            NEED HELP?
+        </span>
+
+        <h2>
+            Can't Find What
+            <strong>You Need?</strong>
+        </h2>
+
+        <p>
+            Contact us and we'll help you find
+            the right product.
+        </p>
+
+        <a
+            href="contact.html"
+            class="primary-btn"
+        >
+            Contact Us
+        </a>
+
+    </section>
+
+
+    <!-- =========================
+         FOOTER
+    ========================= -->
+
+    <footer class="footer">
+
+        <div class="footer-grid">
+
+
+            <div class="footer-brand">
+
+                <h2>
+                    My Website
+                </h2>
+
+                <p>
+                    Premium products for modern
+                    lifestyles.
+                </p>
+
+                <div class="socials">
+
+                    <a href="#">
+                        Instagram
+                    </a>
+
+                    <a href="#">
+                        Facebook
+                    </a>
+
+                    <a href="#">
+                        YouTube
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>
+                    Quick Links
+                </h3>
+
+                <a href="index.html">
+                    Home
+                </a>
+
+                <a href="about.html">
+                    About
+                </a>
+
+                <a href="services.html">
+                    Services
+                </a>
+
+                <a href="contact.html">
+                    Contact
+                </a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>
+                    Categories
+                </h3>
+
+                <a href="products.html">
+                    Earbuds
+                </a>
+
+                <a href="products.html">
+                    Headphones
+                </a>
+
+                <a href="products.html">
+                    Speakers
+                </a>
+
+                <a href="products.html">
+                    Gaming
+                </a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h3>
+                    Contact
+                </h3>
+
+                <a href="tel:7042412263">
+                    📞 7042412263
+                </a>
+
+                <a href="mailto:avnikgupta16@gmail.com">
+                    📧 avnikgupta16@gmail.com
+                </a>
+
+                <a href="cart.html">
+                    🛒 Shopping Cart
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <p>
+                © 2026 My Website. All Rights Reserved.
+            </p>
+
+            <p>
+                Made with 💜
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- PRODUCT JAVASCRIPT -->
+
+    <script src="store.js"></script>
+    <script src="products.js"></script>
+
+</body>
+
+</html>
