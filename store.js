@@ -1,14 +1,4 @@
 const CART_STORAGE_KEY = "cart";
-const STORE_API_BASE = (() => {
-    const configuredBase = window.API_BASE_URL || window.__API_BASE_URL__ || "";
-    if (configuredBase) {
-        return configuredBase.replace(/\/$/, "") + "/api";
-    }
-    if (window.location.protocol === "file:") {
-        return "http://localhost:5000/api";
-    }
-    return "/api";
-})();
 
 function getCart() {
     try {
@@ -55,10 +45,7 @@ function addProductToCart(product, redirect = false) {
 }
 
 function updateCartCount() {
-    const count = getCart().reduce(
-        (total, item) => total + Math.max(1, Number(item.quantity) || 1),
-        0
-    );
+    const count = getCart().reduce((total, item) => total + Math.max(0, Number(item.quantity) || 0), 0);
 
     document.querySelectorAll("#cartCount").forEach((element) => {
         element.textContent = count;
@@ -69,78 +56,33 @@ function formatPrice(value) {
     return `₹${Number(value).toLocaleString("en-IN")}`;
 }
 
-async function setupHomeProducts() {
+function setupHomeProducts() {
     const cards = [...document.querySelectorAll(".collection-items")];
     if (!cards.length) {
         return;
     }
 
-    const homeProducts = cards.map((card, index) => {
+    const homeProducts = PRODUCTS_DATA || [];
+    cards.forEach((card, index) => {
+        const product = homeProducts[index];
+        if (!product) return;
+
         const image = card.querySelector("img");
         const nameElement = card.querySelector("p");
         const priceElement = card.querySelector("p:last-of-type");
         const addButton = card.querySelector(".cart-btn");
         const buyButton = card.querySelector(".buy-btn");
 
-        if (!image || !nameElement || !priceElement || !addButton || !buyButton) {
-            return null;
-        }
+        if (!image || !nameElement || !priceElement || !addButton || !buyButton) return;
 
-        let product = {
-            id: `home-${index + 1}`,
-            name: nameElement.textContent.trim(),
-            category: nameElement.textContent.toLowerCase().includes("headphone")
-                ? "Headphones"
-                : "Earbuds",
-            price: Number(priceElement.textContent.replace(/[^0-9]/g, "")),
-            image: image.getAttribute("src")
-        };
+        image.src = product.image;
+        image.alt = product.name;
+        nameElement.textContent = product.name;
+        priceElement.textContent = `Price: ${formatPrice(product.price)}`;
 
         addButton.addEventListener("click", () => addProductToCart(product));
         buyButton.addEventListener("click", () => addProductToCart(product, true));
-
-        return { card, image, nameElement, priceElement, update: (backendProduct) => {
-            product = backendProduct;
-            image.src = backendProduct.image;
-            image.alt = backendProduct.name;
-            nameElement.textContent = backendProduct.name;
-            priceElement.textContent = `Price: ${formatPrice(backendProduct.price)}`;
-        } };
     });
-
-    try {
-        const response = await fetch(`${STORE_API_BASE}/products`);
-        if (!response.ok) {
-            throw new Error(`Product API returned ${response.status}`);
-        }
-
-        const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) {
-            const responseText = await response.text();
-            console.error("Expected JSON product response but received HTML/non-JSON:", responseText.substring(0, 300));
-            throw new Error("Backend returned HTML instead of JSON");
-        }
-
-        const payload = await response.json();
-        const productList = Array.isArray(payload) ? payload : payload.products || payload.data || [];
-        if (!Array.isArray(productList)) {
-            throw new Error("Invalid product payload format");
-        }
-
-        homeProducts.forEach((homeProduct, index) => {
-            if (!homeProduct) {
-                return;
-            }
-            const product = productList[index];
-            if (!product) {
-                return;
-            }
-
-            homeProduct.update(product);
-        });
-    } catch (error) {
-        console.warn(`Backend catalog unavailable: ${error.message}`);
-    }
 }
 
 function renderCart() {

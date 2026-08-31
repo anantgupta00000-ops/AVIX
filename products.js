@@ -1,16 +1,6 @@
 const categories = ["Earbuds", "Headphones", "Speakers", "Smart Watches", "Gaming", "Accessories"];
-const API_BASE = (() => {
-    const configuredBase = window.API_BASE_URL || window.__API_BASE_URL__ || "";
-    if (configuredBase) {
-        return configuredBase.replace(/\/$/, "") + "/api";
-    }
-    if (window.location.protocol === "file:") {
-        return "http://localhost:5000/api";
-    }
-    return "/api";
-})();
 
-let products = [];
+let products = PRODUCTS_DATA || [];
 let selectedCategory = "all";
 let searchTerm = "";
 
@@ -60,37 +50,9 @@ function applyFilters() {
     displayProducts(filtered);
 }
 
-async function loadProducts() {
-    try {
-        const response = await fetch(`${API_BASE}/products`);
-
-        if (!response.ok) {
-            throw new Error(`Product API returned ${response.status}`);
-        }
-
-        const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) {
-            const responseText = await response.text();
-            console.error("Expected JSON product response but received HTML/non-JSON:", responseText.substring(0, 300));
-            throw new Error("Backend returned HTML instead of JSON");
-        }
-
-        const payload = await response.json();
-        const productList = Array.isArray(payload) ? payload : payload.products || payload.data || [];
-
-        if (!Array.isArray(productList)) {
-            throw new Error("Invalid product payload format");
-        }
-
-        products = productList;
-        applyFilters();
-    } catch (error) {
-        productsGrid.innerHTML = "";
-        productCount.textContent = "0";
-        noProducts.style.display = "block";
-        noProducts.querySelector("p").textContent = error.message || "Products are unavailable right now.";
-        console.error("Backend catalog unavailable:", error);
-    }
+function loadProducts() {
+    products = PRODUCTS_DATA || [];
+    applyFilters();
 }
 
 document.querySelectorAll(".category-btn").forEach((button) => {
@@ -102,9 +64,11 @@ document.querySelectorAll(".category-btn").forEach((button) => {
     });
 });
 
-searchInput.addEventListener("input", () => {
-    searchTerm = searchInput.value.toLowerCase().trim();
-    applyFilters();
-});
+if (searchInput) {
+    searchInput.addEventListener("input", () => {
+        searchTerm = searchInput.value.toLowerCase().trim();
+        applyFilters();
+    });
+}
 
 loadProducts();

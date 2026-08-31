@@ -1,126 +1,163 @@
-const checkoutApiBase = window.location.protocol === "file:"
-    ? "http://localhost:5000/api"
-    : "/api";
+const CART_KEY = "cart";
+const WHATSAPP_NUMBER = "917042412263";
 
-function checkoutCart() {
+function getCart() {
     try {
-        const cart = JSON.parse(localStorage.getItem("cart"));
+        const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
         return Array.isArray(cart) ? cart.filter((item) => item && item.id && Number(item.quantity) > 0) : [];
     } catch (error) {
         return [];
     }
 }
 
-function showCheckoutMessage(message) {
-    document.getElementById("checkoutMessage").textContent = message;
+function formatPrice(value) {
+    return `₹${Number(value || 0).toLocaleString("en-IN")}`;
 }
 
-function loadRazorpayCheckout() {
-    if (typeof window.Razorpay === "function") {
-        return Promise.resolve();
-    }
-
-    return new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://checkout.razorpay.com/v1/checkout.js";
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("Razorpay Checkout could not be loaded. Check your internet connection."));
-        document.head.appendChild(script);
-    });
+function showCheckoutMessage(message, isError = false) {
+    const box = document.getElementById("checkoutMessage");
+    if (!box) return;
+    box.textContent = message;
+    box.classList.toggle("error", isError);
 }
 
 function renderCheckoutSummary() {
-    const cart = checkoutCart();
+    const cart = getCart();
     const items = document.getElementById("checkoutItems");
+    const total = document.getElementById("checkoutTotal");
+    const formButton = document.querySelector("#checkoutForm button[type='submit']");
+
+    if (!items || !total) return;
+
     items.innerHTML = "";
     cart.forEach((item) => {
         const row = document.createElement("div");
         row.className = "checkout-item";
-        row.innerHTML = `<span>${item.name} x ${item.quantity}</span><strong>${formatPrice(item.price * item.quantity)}</strong>`;
+        row.innerHTML = `<span>${item.name} × ${item.quantity}</span><strong>${formatPrice(Number(item.price) * Number(item.quantity))}</strong>`;
         items.appendChild(row);
     });
-    const total = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
-    document.getElementById("checkoutTotal").textContent = formatPrice(total);
+
+    const totalValue = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+    total.textContent = formatPrice(totalValue);
+
+    if (formButton) {
+        formButton.disabled = cart.length === 0;
+    }
+
     if (!cart.length) {
-        showCheckoutMessage("Your cart is empty. Add a product before checkout.");
-        document.querySelector("#checkoutForm button").disabled = true;
+        showCheckoutMessage("Your cart is empty. Add a product before checkout.", true);
     }
 }
 
-async function createPaymentOrder(event) {
-    event.preventDefault();
-    const cart = checkoutCart();
-    if (!cart.length) {
-        return;
-    }
+function validatePhone(phone) {
+    return /^[6-9]\d{9}$/.test(String(phone || "").replace(/\s+/g, ""));
+}
 
-    const form = event.currentTarget;
-    const customer = {
-        name: document.getElementById("customerName").value.trim(),
-        email: document.getElementById("customerEmail").value.trim(),
-        phone: document.getElementById("customerPhone").value.trim()
-    };
-    const shippingAddress = {
-        address: document.getElementById("address").value.trim(),
-        city: document.getElementById("city").value.trim(),
-        state: document.getElementById("state").value.trim(),
-        pincode: document.getElementById("pincode").value.trim(),
-        country: document.getElementById("country").value.trim()
-    };
+function validatePincode(pincode) {
+    return /^\d{6}$/.test(String(pincode || "").trim());
+}
 
-    showCheckoutMessage("Validating cart and creating a secure Razorpay order...");
-    form.querySelector("button").disabled = true;
+function buildWhatsAppMessage(customer, cart) {
+    const total = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
 
-    try {
-        const response = await fetch(`${checkoutApiBase}/payment/create-order`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ items: cart.map((item) => ({ productId: item.id, quantity: item.quantity })), customer, shippingAddress })
-        });
-        const payload = await response.json();
-        if (!response.ok || !payload.success) {
-            throw new Error(payload.message || "Unable to create payment order");
-        }
-        await loadRazorpayCheckout();
+    const lines = [
+        "🛍️ AVIX — NEW ORDER",
+        "",
+        "CUSTOMER DETAILS",
+        `Name: ${customer.name}`,
+        `Mobile: ${customer.mobile}`,
+        `Email: ${customer.email || "N/A"}`,
+        "",
+        "DELIVERY ADDRESS",
+        `House / Flat / Shop: ${customer.house}`,
+        `Street / Area: ${customer.street}`,
+        `Landmark: ${customer.landmark || "N/A"}`,
+        `City: ${customer.city}`,
+        `State: ${customer.state}`,
+        `Pincode: ${customer.pincode}`,
+        "",
+        "ORDER DETAILS"
+    ];
 
-        const payment = new window.Razorpay({
-            key: payload.data.keyId,
-            amount: payload.data.amount,
-            currency: payload.data.currency,
-            name: "My Website",
-            description: `Order ${payload.data.orderNumber}`,
-            order_id: payload.data.razorpayOrderId,
-            prefill: customer,
-            handler: async (response) => {
-                const verifyResponse = await fetch(`${checkoutApiBase}/payment/verify`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(response)
-                });
-                const verified = await verifyResponse.json();
-                if (!verifyResponse.ok || !verified.success) {
-                    throw new Error(verified.message || "Payment verification failed");
-                }
-                localStorage.removeItem("cart");
-                localStorage.setItem("lastOrder", JSON.stringify(verified.data));
-                window.location.href = "order-success.html";
-            },
-            modal: { ondismiss: () => { form.querySelector("button").disabled = false; showCheckoutMessage("Payment was cancelled. Your cart is still saved."); } }
-        });
-        payment.on("payment.failed", (response) => {
-            form.querySelector("button").disabled = false;
-            showCheckoutMessage(response.error?.description || "Payment failed. Your cart is still saved.");
-        });
-        payment.open();
-    } catch (error) {
-        form.querySelector("button").disabled = false;
-        showCheckoutMessage(error instanceof TypeError
-            ? "Backend server is not running. Start it with npm.cmd start after configuring MongoDB and Razorpay keys."
-            : error.message);
-    }
+    cart.forEach((item, index) => {
+        const subtotal = Number(item.price) * Number(item.quantity);
+        lines.push(
+            "",
+            `${index + 1}. ${item.name}`,
+            `Price: ${formatPrice(item.price)}`,
+            `Quantity: ${item.quantity}`,
+            `Subtotal: ${formatPrice(subtotal)}`
+        );
+    });
+
+    lines.push(
+        "",
+        "------------------------",
+        `TOTAL: ${formatPrice(total)}`,
+        "------------------------",
+        "",
+        "Please confirm my order."
+    );
+
+    return lines.join("\n");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
     renderCheckoutSummary();
-    document.getElementById("checkoutForm").addEventListener("submit", createPaymentOrder);
+
+    const form = document.getElementById("checkoutForm");
+    if (!form) return;
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const cart = getCart();
+        if (!cart.length) {
+            showCheckoutMessage("Please complete all required fields.", true);
+            return;
+        }
+
+        const customer = {
+            name: document.getElementById("fullName").value.trim(),
+            mobile: document.getElementById("mobile").value.trim().replace(/\s+/g, ""),
+            email: document.getElementById("email").value.trim(),
+            house: document.getElementById("house").value.trim(),
+            street: document.getElementById("street").value.trim(),
+            landmark: document.getElementById("landmark").value.trim(),
+            city: document.getElementById("city").value.trim(),
+            state: document.getElementById("state").value.trim(),
+            pincode: document.getElementById("pincode").value.trim()
+        };
+
+        const requiredFields = [
+            customer.name,
+            customer.mobile,
+            customer.house,
+            customer.street,
+            customer.city,
+            customer.state,
+            customer.pincode
+        ];
+
+        if (requiredFields.some((field) => !field)) {
+            showCheckoutMessage("Please complete all required fields.", true);
+            return;
+        }
+
+        if (!validatePhone(customer.mobile)) {
+            showCheckoutMessage("Please enter a valid 10-digit Indian mobile number.", true);
+            return;
+        }
+
+        if (!validatePincode(customer.pincode)) {
+            showCheckoutMessage("Please enter a valid 6-digit pincode.", true);
+            return;
+        }
+
+        const message = buildWhatsAppMessage(customer, cart);
+        const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+        showCheckoutMessage("Your order details are ready. Please send the WhatsApp message to confirm your order.");
+        window.location.href = whatsappURL;
+    });
 });

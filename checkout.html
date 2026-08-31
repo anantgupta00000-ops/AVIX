@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Secure checkout for AVIX. Complete your order for premium audio products with easy payment options.">
-    <meta name="keywords" content="checkout, payment, secure transaction, audio products">
+    <meta name="description" content="Complete your AVIX order with direct WhatsApp checkout and full delivery details.">
+    <meta name="keywords" content="AVIX checkout, WhatsApp order, audio products, earbuds, headphones">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <title>Checkout | AVIX - Secure Payment</title>
+    <title>Checkout | AVIX</title>
 </head>
 <body>
     <nav class="navbar">
@@ -23,30 +23,29 @@
 
     <main class="checkout-page">
         <header class="checkout-hero">
-            <span>SECURE ORDER</span>
+            <span>ORDER NOW</span>
             <h1>Complete Your <strong>Order.</strong></h1>
-            <p>Your final amount is calculated and validated by the server.</p>
+            <p>Enter your details, review your cart, and send the order directly to WhatsApp.</p>
         </header>
         <section class="checkout-section">
             <form id="checkoutForm" class="checkout-form">
                 <div class="form-heading"><span>CUSTOMER INFORMATION</span><h2>Your Details</h2></div>
+                <div class="form-group"><label for="fullName">Full Name *</label><input id="fullName" name="fullName" required></div>
+                <div class="form-group"><label for="mobile">Mobile Number *</label><input id="mobile" name="mobile" type="tel" inputmode="numeric" required></div>
+                <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email"></div>
+
+                <div class="form-heading checkout-subheading"><span>DELIVERY ADDRESS</span><h2>Shipping Details</h2></div>
+                <div class="form-group"><label for="house">House / Flat / Shop Number *</label><input id="house" name="house" required></div>
+                <div class="form-group"><label for="street">Street / Area *</label><input id="street" name="street" required></div>
+                <div class="form-group"><label for="landmark">Landmark</label><input id="landmark" name="landmark"></div>
                 <div class="form-row">
-                    <div class="form-group"><label for="customerName">Full Name</label><input id="customerName" required></div>
-                    <div class="form-group"><label for="customerEmail">Email</label><input id="customerEmail" type="email" required></div>
+                    <div class="form-group"><label for="city">City *</label><input id="city" name="city" required></div>
+                    <div class="form-group"><label for="state">State *</label><input id="state" name="state" required></div>
                 </div>
-                <div class="form-group"><label for="customerPhone">Phone Number</label><input id="customerPhone" type="tel" required></div>
-                <div class="form-heading checkout-subheading"><span>SHIPPING ADDRESS</span><h2>Delivery Details</h2></div>
-                <div class="form-group"><label for="address">Address</label><textarea id="address" rows="3" required></textarea></div>
-                <div class="form-row">
-                    <div class="form-group"><label for="city">City</label><input id="city" required></div>
-                    <div class="form-group"><label for="state">State</label><input id="state" required></div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group"><label for="pincode">Pincode</label><input id="pincode" pattern="[0-9]{6}" required></div>
-                    <div class="form-group"><label for="country">Country</label><input id="country" value="India" required></div>
-                </div>
+                <div class="form-group"><label for="pincode">Pincode *</label><input id="pincode" name="pincode" inputmode="numeric" required></div>
+
                 <p id="checkoutMessage" class="checkout-message" role="alert"></p>
-                <button type="submit" class="contact-submit">Pay Securely with Razorpay</button>
+                <button type="submit" class="contact-submit">Place Order on WhatsApp</button>
             </form>
             <aside class="checkout-summary" id="checkoutSummary"><h2>Order Summary</h2><div id="checkoutItems"></div><div class="checkout-summary-total"><span>Total</span><strong id="checkoutTotal">₹0</strong></div></aside>
         </section>
@@ -73,9 +72,6 @@
             <p>© 2026 AVIX. All Rights Reserved.</p>
         </div>
     </footer>
-    <script>
-        window.API_BASE_URL = "https://YOUR-ACTUAL-BACKEND-DOMAIN.com";
-    </script>
 
     <script src="products-db.js"></script>
     <script src="store.js"></script>

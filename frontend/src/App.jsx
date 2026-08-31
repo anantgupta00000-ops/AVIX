@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 const categories = ["All Products", "Earbuds", "Headphones", "Speakers", "Smart Watches", "Gaming", "Accessories"];
-const apiBase = import.meta.env.VITE_API_URL || "/api";
 
 function money(value) {
   return `₹${Number(value).toLocaleString("en-IN")}`;
@@ -22,7 +21,7 @@ function App() {
   const [cart, setCart] = useState(getCart);
   const [category, setCategory] = useState("All Products");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -32,14 +31,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    fetch(`${apiBase}/products`)
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.message || "Unable to load products");
-        setProducts(data.data);
-      })
-      .catch((reason) => setError(reason.message))
-      .finally(() => setLoading(false));
+    setProducts(window.products || []);
   }, []);
 
   function navigate(target) {
@@ -48,9 +40,9 @@ function App() {
 
   function addToCart(product, goToCart = false) {
     const next = [...cart];
-    const existing = next.find((item) => String(item.id) === String(product._id));
+    const existing = next.find((item) => String(item.id) === String(product.id || product._id));
     if (existing) existing.quantity += 1;
-    else next.push({ id: product._id, name: product.name, category: product.category, price: product.price, image: product.image, quantity: 1 });
+    else next.push({ id: product.id || product._id, name: product.name, category: product.category, price: product.price, image: product.image, quantity: 1 });
     setCart(next);
     localStorage.setItem("cart", JSON.stringify(next));
     if (goToCart) navigate("cart");
@@ -87,15 +79,15 @@ function App() {
 }
 
 function Header({ page, count, navigate, search, setSearch }) {
-  return <header className="site-header"><a className="brand" href="#" onClick={() => navigate("home")}>My Website</a><nav>{["home", "about", "services", "products"].map((item) => <a className={page === item ? "active" : ""} href={`#/${item}`} key={item}>{item[0].toUpperCase() + item.slice(1)}</a>)}</nav><div className="header-actions"><input value={search} onChange={(event) => { setSearch(event.target.value); navigate("products"); }} placeholder="Search products..." aria-label="Search products" /><a className="cart-link" href="#/cart" aria-label="Shopping cart">🛒 <b>{count}</b></a></div></header>;
+  return <header className="site-header"><a className="brand" href="#" onClick={() => navigate("home")}>AVIX</a><nav>{["home", "about", "services", "products"].map((item) => <a className={page === item ? "active" : ""} href={`#/${item}`} key={item}>{item[0].toUpperCase() + item.slice(1)}</a>)}</nav><div className="header-actions"><input value={search} onChange={(event) => { setSearch(event.target.value); navigate("products"); }} placeholder="Search products..." aria-label="Search products" /><a className="cart-link" href="#/cart" aria-label="Shopping cart">🛒 <b>{count}</b></a></div></header>;
 }
 
 function Home({ products, addToCart, navigate }) {
-  return <main><section className="hero"><div><span>PREMIUM AUDIO COLLECTION</span><h1>Sound that fits<br /><strong>your lifestyle.</strong></h1><p>Discover carefully selected earbuds, headphones and modern essentials.</p><button onClick={() => navigate("products")}>Explore Products</button></div><div className="hero-orbit">♫</div></section><section className="section"><div className="section-heading"><span>CURATED FOR YOU</span><h2>Our Collection</h2></div><div className="product-grid">{products.map((product) => <ProductCard key={product._id} product={product} addToCart={addToCart} />)}</div></section></main>;
+  return <main><section className="hero"><div><span>PREMIUM AUDIO COLLECTION</span><h1>Sound that fits<br /><strong>your lifestyle.</strong></h1><p>Discover carefully selected earbuds, headphones and modern essentials.</p><button onClick={() => navigate("products")}>Explore Products</button></div><div className="hero-orbit">♫</div></section><section className="section"><div className="section-heading"><span>CURATED FOR YOU</span><h2>Our Collection</h2></div><div className="product-grid">{products.map((product) => <ProductCard key={product.id || product._id} product={product} addToCart={addToCart} />)}</div></section></main>;
 }
 
 function Products({ products, loading, error, category, setCategory, addToCart }) {
-  return <main><section className="page-hero"><span>OUR COLLECTION</span><h1>Find Your <strong>Perfect Product.</strong></h1><p>Explore 240 products across audio, gaming, smart gadgets and accessories.</p></section><section className="section"><div className="filter-bar">{categories.map((item) => <button className={category === item ? "selected" : ""} onClick={() => setCategory(item)} key={item}>{item}</button>)}</div>{error && <p className="notice">{error}. Start the backend and configure MongoDB.</p>}{loading ? <p className="notice">Loading products...</p> : <><p className="result-count">{products.length} Products</p><div className="product-grid">{products.map((product) => <ProductCard key={product._id} product={product} addToCart={addToCart} />)}</div>{!products.length && <p className="notice">No Products Found</p>}</>}</section></main>;
+  return <main><section className="page-hero"><span>OUR COLLECTION</span><h1>Find Your <strong>Perfect Product.</strong></h1><p>Explore 240 products across audio, gaming, smart gadgets and accessories.</p></section><section className="section"><div className="filter-bar">{categories.map((item) => <button className={category === item ? "selected" : ""} onClick={() => setCategory(item)} key={item}>{item}</button>)}</div>{error && <p className="notice">{error}</p>}{loading ? <p className="notice">Loading products...</p> : <><p className="result-count">{products.length} Products</p><div className="product-grid">{products.map((product) => <ProductCard key={product.id || product._id} product={product} addToCart={addToCart} />)}</div>{!products.length && <p className="notice">No Products Found</p>}</>}</section></main>;
 }
 
 function ProductCard({ product, addToCart }) {
@@ -110,10 +102,10 @@ function Cart({ cart, changeQuantity, removeItem, navigate }) {
 
 function Checkout({ cart, navigate }) {
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  return <main className="empty"><span>SECURE CHECKOUT</span><h1>Complete Your <strong>Order.</strong></h1><p>{cart.length ? `Server-side validation will calculate your final amount from ${cart.length} cart item(s).` : "Your cart is empty."}</p><button onClick={() => cart.length ? (window.location.href = "/checkout.html") : navigate("products")}>{cart.length ? "Continue to Secure Payment" : "Continue Shopping"}</button><p className="notice">Razorpay opens only after the backend validates this cart. Total preview: {money(total)}</p></main>;
+  return <main className="empty"><span>ORDER NOW</span><h1>Complete Your <strong>Order.</strong></h1><p>{cart.length ? `Your cart contains ${cart.length} item(s).` : "Your cart is empty."}</p><button onClick={() => cart.length ? (window.location.href = "/checkout.html") : navigate("products")}>{cart.length ? "Continue to Checkout" : "Continue Shopping"}</button><p className="notice">WhatsApp opens with your order details. Total preview: {money(total)}</p></main>;
 }
 
-function Info({ title, text }) { return <main className="empty"><span>MY WEBSITE</span><h1>{title}</h1><p>{text}</p><a className="text-link" href="tel:7042412263">7042412263</a><a className="text-link" href="mailto:avnikgupta16@gmail.com">avnikgupta16@gmail.com</a></main>; }
-function Footer({ navigate }) { return <footer><div><h2>My Website</h2><p>Premium audio products for modern lifestyles.</p></div><div><h3>Explore</h3><a href="#/products">Products</a><a href="#/cart">Shopping Cart</a><a href="#/contact">Contact</a></div><small>© 2026 My Website. All Rights Reserved.</small></footer>; }
+function Info({ title, text }) { return <main className="empty"><span>AVIX</span><h1>{title}</h1><p>{text}</p><a className="text-link" href="tel:7042412263">7042412263</a><a className="text-link" href="mailto:avnikgupta16@gmail.com">avnikgupta16@gmail.com</a></main>; }
+function Footer({ navigate }) { return <footer><div><h2>AVIX</h2><p>Premium audio products for modern lifestyles.</p></div><div><h3>Explore</h3><a href="#/products">Products</a><a href="#/cart">Shopping Cart</a><a href="#/contact">Contact</a></div><small>© 2026 AVIX. All Rights Reserved.</small></footer>; }
 
 export default App;

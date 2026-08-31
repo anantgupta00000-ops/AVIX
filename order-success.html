@@ -4,35 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>Order Confirmed | My Website</title>
+    <title>AVIX | Order Ready</title>
 </head>
 <body>
     <nav class="navbar">
-        <a href="index.html" class="logo">My Website</a>
+        <a href="index.html" class="logo">AVIX</a>
         <div class="nav-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="products.html">Products</a><a href="contact.html">Contact</a></div>
         <div class="nav-actions"><a href="cart.html" class="cart" aria-label="Shopping Cart">🛒 <span id="cartCount">0</span></a></div>
     </nav>
     <main class="order-result">
         <section class="success-panel" id="successPanel">
             <div class="success-icon">✓</div>
-            <span>PAYMENT CONFIRMED</span>
-            <h1>Payment <strong>Successful.</strong></h1>
-            <p>Your payment was verified by the server and your order is confirmed.</p>
-            <div class="success-details" id="successDetails"></div>
-            <div class="hero-buttons"><a href="products.html" class="primary-btn">View Products</a><a href="index.html" class="secondary-btn">Continue Shopping</a></div>
+            <span>ORDER READY</span>
+            <h1>Your Order <strong>Is Ready.</strong></h1>
+            <p>WhatsApp will open with your complete order details. Please send the message to confirm your order.</p>
+            <div class="hero-buttons"><a href="products.html" class="primary-btn">View Products</a><a href="cart.html" class="secondary-btn">Back to Cart</a></div>
         </section>
     </main>
     <script src="store.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const order = JSON.parse(localStorage.getItem("lastOrder") || "null");
-            const details = document.getElementById("successDetails");
-            if (!order) {
-                document.getElementById("successPanel").innerHTML = '<h1>No order details found.</h1><p>Return to your cart to continue.</p><a href="cart.html" class="primary-btn">Back to Cart</a>';
-                return;
-            }
-            details.innerHTML = `<div><span>Order Number</span><strong>#${order.orderNumber}</strong></div><div><span>Payment ID</span><strong>${order.paymentId}</strong></div><div><span>Amount Paid</span><strong>${formatPrice(order.amount)}</strong></div><div><span>Customer Email</span><strong>${order.email}</strong></div>`;
-        });
-    </script>
 </body>
 </html>
