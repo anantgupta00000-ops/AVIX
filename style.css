@@ -4232,6 +4232,32 @@ section > a img {
     font-weight: 600;
 }
 
+.discount-badge {
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+
+    padding: 7px 12px;
+
+    border-radius: 8px;
+
+    color: #fff;
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--purple),
+            var(--pink)
+        );
+
+    backdrop-filter: blur(8px);
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
 
 /* PRODUCT INFO */
 
@@ -4249,6 +4275,18 @@ section > a img {
     line-height: 1.4;
 }
 
+.product-short-desc {
+    margin-top: 8px;
+
+    color: #A1A1AA;
+
+    font-size: 13px;
+
+    line-height: 1.4;
+
+    min-height: 32px;
+}
+
 .rating {
     margin-top: 8px;
 
@@ -4256,7 +4294,11 @@ section > a img {
 
     font-size: 13px;
 
-    letter-spacing: 2px;
+    letter-spacing: 1px;
+}
+
+.rating span {
+    margin-left: 4px;
 }
 
 .price-box {

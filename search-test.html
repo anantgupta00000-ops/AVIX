@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search System Test - AVIX</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0F0F12;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #9333ea;
+        }
+        .test-section {
+            background: #18181B;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 1px solid #27272A;
+        }
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            background: #27272A;
+            color: #fff;
+            border: 1px solid #404040;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .button-group {
+            margin: 15px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #9333ea;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #7e22ce;
+        }
+        .results {
+            margin: 20px 0;
+            padding: 15px;
+            background: #1a1a1d;
+            border-radius: 8px;
+            border-left: 3px solid #9333ea;
+        }
+        .result-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #27272A;
+            border-radius: 5px;
+        }
+        .log-box {
+            background: #000;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error {
+            color: #ef4444;
+        }
+        .success {
+            color: #10b981;
+        }
+        .warning {
+            color: #f59e0b;
+        }
+        .info {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 AVIX Search System Test</h1>
+
+        <div class="test-section">
+            <h2>System Status</h2>
+            <div id="systemStatus" class="results">
+                <p>Loading system status...</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Search Test</h2>
+            <input type="text" id="testSearch" class="search-box" placeholder="Type to test search (e.g., gaming, headphone, purple)">
+            <div class="button-group">
+                <button onclick="testSearch('gaming')">Test: "gaming"</button>
+                <button onclick="testSearch('mouse')">Test: "mouse"</button>
+                <button onclick="testSearch('keyboard')">Test: "keyboard"</button>
+                <button onclick="testSearch('headphone')">Test: "headphone"</button>
+                <button onclick="testSearch('purple')">Test: "purple"</button>
+                <button onclick="testSearch('')">Clear</button>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Search Results</h2>
+            <div id="searchResults" class="results">
+                <p>Results will appear here...</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Debug Log</h2>
+            <div id="debugLog" class="log-box">
+                <p class="info">[INIT] Search system test initialized...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load products database and search logic -->
+    <script src="products-db.js"></script>
+    <script>
+        const log = (message, type = 'info') => {
+            const logBox = document.getElementById('debugLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            const entry = document.createElement('p');
+            entry.className = className;
+            entry.textContent = `[${timestamp}] [${type.toUpperCase()}] ${message}`;
+            logBox.appendChild(entry);
+            logBox.scrollTop = logBox.scrollHeight;
+        };
+
+        // System status check
+        window.addEventListener('load', () => {
+            log('Window load event triggered', 'success');
+            
+            const statusDiv = document.getElementById('systemStatus');
+            let html = '';
+
+            // Check PRODUCTS_DATA
+            if (typeof PRODUCTS_DATA !== 'undefined') {
+                html += `<p class="success">✓ PRODUCTS_DATA loaded: ${PRODUCTS_DATA.length} products</p>`;
+                log(`PRODUCTS_DATA available: ${PRODUCTS_DATA.length} products`, 'success');
+            } else {
+                html += `<p class="error">✗ PRODUCTS_DATA NOT loaded</p>`;
+                log('PRODUCTS_DATA not available', 'error');
+            }
+
+            // Get categories
+            const categories = new Set();
+            if (PRODUCTS_DATA && PRODUCTS_DATA.length > 0) {
+                PRODUCTS_DATA.forEach(p => {
+                    if (p.category) categories.add(p.category);
+                });
+                html += `<p class="success">✓ Categories: ${Array.from(categories).join(', ')}</p>`;
+                log(`Categories detected: ${Array.from(categories).join(', ')}`, 'success');
+            }
+
+            // Check first product
+            if (PRODUCTS_DATA && PRODUCTS_DATA[0]) {
+                const p = PRODUCTS_DATA[0];
+                html += `<p class="info">First product: ${p.name} (${p.category}) - ₹${p.price}</p>`;
+                log(`First product check: "${p.name}"`, 'info');
+            }
+
+            statusDiv.innerHTML = html;
+        });
+
+        // Search test function
+        window.testSearch = (term) => {
+            log(`Testing search term: "${term}"`, 'info');
+            
+            if (!PRODUCTS_DATA || PRODUCTS_DATA.length === 0) {
+                log('ERROR: PRODUCTS_DATA not available', 'error');
+                return;
+            }
+
+            const searchTerm = term.toLowerCase().trim();
+            log(`Normalized search term: "${searchTerm}"`, 'info');
+
+            // Perform search
+            const results = PRODUCTS_DATA.filter(product => {
+                const name = product.name.toLowerCase();
+                const description = product.description?.toLowerCase() || '';
+                const category = product.category?.toLowerCase() || '';
+                const features = product.features?.map(f => f.toLowerCase()).join(' ') || '';
+                const shortDesc = product.shortDescription?.toLowerCase() || '';
+                
+                const searchableText = `${name} ${description} ${category} ${features} ${shortDesc}`;
+                return searchableText.includes(searchTerm);
+            });
+
+            log(`Search returned ${results.length} results`, results.length > 0 ? 'success' : 'warning');
+
+            // Display results
+            const resultsDiv = document.getElementById('searchResults');
+            if (results.length === 0) {
+                resultsDiv.innerHTML = `<p class="warning">No products found for "${term}"</p>`;
+            } else {
+                let html = `<p class="success">Found ${results.length} product(s) for "${term}":</p>`;
+                results.forEach((p, idx) => {
+                    html += `
+                        <div class="result-item">
+                            <strong>#${idx + 1}</strong> ${p.name}
+                            <br><small>Category: ${p.category} | Price: ₹${p.price}</small>
+                        </div>
+                    `;
+                });
+                resultsDiv.innerHTML = html;
+            }
+
+            // Update search input
+            document.getElementById('testSearch').value = term;
+        };
+
+        // Real-time search input
+        document.getElementById('testSearch').addEventListener('input', (e) => {
+            const term = e.target.value;
+            if (term) {
+                testSearch(term);
+            } else {
+                document.getElementById('searchResults').innerHTML = '<p>Enter a search term...</p>';
+            }
+        });
+
+        log('Test page fully initialized and ready', 'success');
+    </script>
+</body>
+</html>
