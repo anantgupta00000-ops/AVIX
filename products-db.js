@@ -207,7 +207,7 @@ const PRODUCTS_DATA = [
         category: "Earbuds",
         price: 5500,
         oldPrice: 8000,
-        image: "#Vyora_#WirelessEarbuds_#BluetoothEarbuds_#TechGadgets_#PurpleAesthetic_#Electronics_#MusicLover_#AudioGear_#Earbuds_#GadgetStore_#TechAccessories_#ProductPhotography_#NoiseCancelling_#PurpleTech_#WirelessAudio_#N.jfif",
+        image: "Vyora_Premium_Wireless_Earbuds.jfif",
         description: "Vyora premium wireless earbuds with high-fidelity audio and noise isolation",
         shortDescription: "Premium true wireless earbuds with matte finish",
         rating: 4.7,
